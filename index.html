@@ -2,7 +2,8 @@
 <html lang="de">
 
 <head>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/header.css">
+  <link rel="stylesheet" href="/layout.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Apps – Portfolio</title>
@@ -14,20 +15,33 @@
 </head>
 
 <body>
-
-  <div class="header-container">
-    <h1 class="typewriter" id="typedtext"></h1>
-    <h1 class="caret">|</h1>
-    <div class="crt-filter"></div>
+  <div class="frame">
+    <div class="header-container">
+      <h1 class="typewriter" id="typedtext"></h1>
+      <h1 class="caret">|</h1>
+      <div class="crt-filter"></div>
+    </div>
   </div>
 
-  <p>Mein Portfolio</p>
-  
+  <main>
+    <section id="intro">
+      <h2>michelle gerwald - my Portfolio</h2>
+      <p>Interested in hiring me? Check out my previous projects here.</p>
+      
+      <div class="nav-buttons">
+        <button onclick="location.href='#presentations'">Präsentationen</button>
+        <button onclick="location.href='#projekte'">Programmier-Projekte</button>
+        <button onclick="location.href='#kontakt'">Kontakt</button>
+      </div>
+    </section>
+  </main>
+
   <footer class="container">
     <p>&copy; Michelle Gerwald</p>
   </footer>
 
   <script src="skripte/typewriter.js"></script>
+  <script src="skripte/scroll.js"></script>
   <!-- <script src="skripte/theme.js"></script> -->
 </body>
 
