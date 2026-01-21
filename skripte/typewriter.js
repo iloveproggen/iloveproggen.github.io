@@ -1,7 +1,7 @@
 
     // set up text to print, each item in array is new line
     var aText = new Array(
-      "Welcome! "
+      "my_portfolio.html"
     );
     var iSpeed = 200; // time delay of print out
     var iIndex = 0; // start printing array at this posision
