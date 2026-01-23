@@ -1,0 +1,9 @@
+footer {
+  max-height: 10vh;
+  text-align: center;
+  padding: 2rem 1rem;
+  background: #f1f1f1;
+  font-size: 0.9rem;
+  color: #666;
+  margin-top: auto;
+}

@@ -1,0 +1,46 @@
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+  min-height: calc(100vh - 200px);
+}
+
+.main-content h2 {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  font-family: "Coral Pixels", cursive;
+  letter-spacing: 2px;
+}
+
+.main-content p {
+  font-size: 1.5rem;
+  font-family: "Tiny5", monospace;
+  min-height: 2rem;
+}
+
+.cursor {
+  animation: blink 0.7s infinite;
+}
+
+@keyframes blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .main-content h2 {
+    font-size: 2rem;
+  }
+
+  .main-content p {
+    font-size: 1rem;
+  }
+}
