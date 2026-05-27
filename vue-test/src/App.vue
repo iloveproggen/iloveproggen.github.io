@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/no-deprecated-slot-attribute -->
 <script setup lang="ts">
 import { ref } from 'vue'
 
