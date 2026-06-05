@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 
 /*
 
-Components die erstellt werden mussten: 
+Components die erstellt werden mussten:
 
 - Sidebar mit Suchfeld und Workflow-Liste
 - Topbar mit Tab-Strip und User-/Tool-Area
@@ -12,7 +12,7 @@ Components die erstellt werden mussten:
 - Execution-Log-Liste
 - Kleine Status-Pills, Badges und Icon-Buttons
 
-*/ 
+*/
 
 type DashboardTabId = 'today' | 'yesterday' | 'tomorrow'
 
@@ -114,204 +114,267 @@ const activeDashboard = computed<DashboardTab>(
   () => dashboardTabs.find((tab) => tab.id === activeTab.value) ?? defaultDashboard,
 )
 
+const toneStyles: Record<WorkflowStatus, { icon: string; dot: string; pill: string }> = {
+  success: { icon: 'text-emerald-600', dot: 'bg-emerald-500', pill: 'bg-emerald-500' },
+  warning: { icon: 'text-amber-500', dot: 'bg-amber-500', pill: 'bg-amber-500' },
+  error: { icon: 'text-rose-600', dot: 'bg-rose-500', pill: 'bg-rose-500' },
+  neutral: { icon: 'text-slate-500', dot: 'bg-slate-400', pill: 'bg-slate-500' },
+}
+
 function setActiveTab(tab: DashboardTabId) {
   activeTab.value = tab
 }
 
-function statusClass(status: WorkflowStatus) {
-  return `tone-${status}`
+function toneIconClass(status: WorkflowStatus) {
+  return toneStyles[status].icon
+}
+
+function toneDotClass(status: WorkflowStatus) {
+  return toneStyles[status].dot
+}
+
+function tonePillClass(status: WorkflowStatus) {
+  return toneStyles[status].pill
 }
 </script>
-
-<style>
-  #app,
-  #app *,
-  vf-body {
-    font-family: var(--font-family-base) !important;
-  }
-
-  html,
-  body,
-  button,
-  input {
-    font-family: var(--font-family-base);
-  }
-
-  body {
-    margin: 0;
-    min-width: 320px;
-    background:
-      radial-gradient(circle at top left, rgba(0, 138, 0, 0.08), transparent 30%),
-      linear-gradient(180deg, #f8fafb 0%, #eef2f6 100%);
-  }
-
-  #app {
-    min-height: 100vh;
-  }
-</style>
 
 <template>
   <!-- ##gigax design system## vf-body -->
   <vf-body header="ProvisCron">
-    <div slot="sidebar">
-      <aside class="sidebar-shell">
-        <div class="sidebar-head">
+    <div slot="sidebar" class="h-full">
+      <aside class="h-full py-4 text-slate-800">
+        <div class="flex items-start justify-between gap-3 px-4 pb-3">
           <div>
-            <p class="eyebrow">Planned Workflows</p>
-            <h2>Overview</h2>
+            <p class="mb-1 text-[11px] uppercase tracking-[0.08em] text-slate-500">
+              Planned Workflows
+            </p>
+            <h2 class="m-0 text-lg font-semibold text-slate-800">Overview</h2>
           </div>
-          <div class="sidebar-actions" aria-hidden="true">
-            <button class="icon-button" type="button">+</button>
-            <button class="icon-button" type="button">⌕</button>
+          <div class="flex items-center gap-2" aria-hidden="true">
+            <button
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-white text-sm text-slate-500"
+              type="button"
+            >
+              +
+            </button>
+            <button
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-white text-sm text-slate-500"
+              type="button"
+            >
+              ⌕
+            </button>
           </div>
         </div>
 
-        <label class="search-bar">
+        <label
+          class="mx-4 mb-3 flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-500"
+        >
           <span aria-hidden="true">⌕</span>
-          <input type="search" placeholder="Search workflows..." />
+          <input
+            class="w-full border-0 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+            type="search"
+            placeholder="Search workflows..."
+          />
         </label>
 
-        <nav class="workflow-list" aria-label="Planned workflows">
+        <nav class="grid gap-1.5 px-1.5" aria-label="Planned workflows">
           <button
             v-for="workflow in plannedWorkflows"
             :key="workflow.name"
-            class="workflow-item"
-            :class="{ active: workflow.active }"
+            class="grid grid-cols-[18px_minmax(0,1fr)_10px] items-center gap-2.5 rounded-lg border-0 bg-transparent px-3 py-2.5 text-left text-sm text-slate-700 transition hover:bg-slate-100"
+            :class="{ 'bg-blue-50 ring-1 ring-blue-200': workflow.active }"
             type="button"
           >
-            <span class="workflow-icon" :class="statusClass(workflow.tone)">▣</span>
-            <span class="workflow-name">{{ workflow.name }}</span>
-            <span class="workflow-dot" :class="workflow.status"></span>
+            <span class="text-sm" :class="toneIconClass(workflow.tone)">▣</span>
+            <span class="truncate">{{ workflow.name }}</span>
+            <span class="h-2 w-2 justify-self-end rounded-full" :class="toneDotClass(workflow.tone)"></span>
           </button>
         </nav>
       </aside>
     </div>
 
-    <div slot="content">
-      <div class="dashboard-shell">
-        <header class="topbar">
-          <div class="tab-strip" role="tablist" aria-label="Date range">
+    <div
+      slot="content"
+      class="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(0,138,0,0.08),_transparent_30%),linear-gradient(180deg,#f8fafb_0%,#eef2f6_100%)]"
+    >
+      <div class="min-h-screen p-4 text-slate-800 lg:p-[18px]">
+        <header class="mb-4 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div
+            class="inline-flex w-fit rounded-xl bg-slate-200/80 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+            role="tablist"
+            aria-label="Date range"
+          >
             <!-- ##gigax design system## vf-button -->
             <vf-button
               v-for="tab in dashboardTabs"
               :key="tab.id"
-              class="tab-button"
-              :type="activeTab === tab.id ? 'secondary' : 'secondary'"
+              class="min-w-[92px] px-4 py-2 text-sm font-medium"
+              :type="activeTab === tab.id ? 'primary' : 'secondary'"
               :state="activeTab === tab.id ? 'selected' : undefined"
-              :width="150"
-              @click="setActiveTab(tab.id)"
+              @fun="setActiveTab(tab.id)"
             >
               {{ tab.label }}
             </vf-button>
           </div>
 
-          <div class="topbar-meta">
-            <button class="toolbar-icon" type="button" aria-label="Settings">⚙</button>
-            <span class="toolbar-label">Tools</span>
-            <span class="toolbar-caret">⌄</span>
-            <div class="user-badge" aria-label="Current user">F</div>
-            <div class="user-info">
-              <strong>Fernando 15</strong>
-              <span>Admin</span>
+          <div class="flex items-center gap-2 text-slate-500">
+            <button
+              class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-white text-sm text-slate-500"
+              type="button"
+              aria-label="Settings"
+            >
+              ⚙
+            </button>
+            <span class="text-sm">Tools</span>
+            <span class="text-xs">⌄</span>
+            <div class="grid h-7 w-7 place-items-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+              F
             </div>
-            <span class="toolbar-icon">↗</span>
+            <div class="grid gap-0.5 leading-tight">
+              <strong class="text-[13px] text-slate-800">Fernando 15</strong>
+              <span class="text-xs text-slate-500">Admin</span>
+            </div>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-white text-sm text-slate-500">
+              ↗
+            </span>
           </div>
         </header>
 
-        <main class="workspace-grid">
-          <section class="center-pane">
+        <main class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_260px]">
+          <section class="min-w-0">
             <!-- ##gigax design system## vf-content-box -->
-            <vf-content-box class="center-card" :elevation="true">
-              <p class="section-label">Workflow Canvas</p>
-              <h1>{{ activeDashboard.title }}</h1>
-              <p class="lede">{{ activeDashboard.description }}</p>
+            <vf-content-box class="min-h-[686px] rounded-xl p-5" :elevation="true">
+              <p class="mb-1.5 text-[11px] uppercase tracking-[0.08em] text-slate-500">
+                Workflow Canvas
+              </p>
+              <h1 class="mb-2.5 text-[18px] font-semibold text-slate-800">
+                {{ activeDashboard.title }}
+              </h1>
+              <p class="mb-4 text-sm text-slate-500">{{ activeDashboard.description }}</p>
 
-              <div class="summary-grid">
-                <article>
-                  <span>Status</span>
-                  <strong>{{ activeDashboard.status }}</strong>
+              <div class="mb-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <article class="rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-50 p-3">
+                  <span class="mb-1.5 block text-xs text-slate-500">Status</span>
+                  <strong class="text-sm text-slate-800">{{ activeDashboard.status }}</strong>
                 </article>
-                <article>
-                  <span>Server</span>
-                  <strong>{{ activeDashboard.server }}</strong>
+                <article class="rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-50 p-3">
+                  <span class="mb-1.5 block text-xs text-slate-500">Server</span>
+                  <strong class="text-sm text-slate-800">{{ activeDashboard.server }}</strong>
                 </article>
-                <article>
-                  <span>Start Time</span>
-                  <strong>{{ activeDashboard.startTime }}</strong>
+                <article class="rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-50 p-3">
+                  <span class="mb-1.5 block text-xs text-slate-500">Start Time</span>
+                  <strong class="text-sm text-slate-800">{{ activeDashboard.startTime }}</strong>
                 </article>
-                <article>
-                  <span>Duration</span>
-                  <strong>{{ activeDashboard.duration }}</strong>
+                <article class="rounded-xl border border-slate-300 bg-gradient-to-b from-white to-slate-50 p-3">
+                  <span class="mb-1.5 block text-xs text-slate-500">Duration</span>
+                  <strong class="text-sm text-slate-800">{{ activeDashboard.duration }}</strong>
                 </article>
               </div>
 
-              <div class="canvas-stage">
-                <div class="canvas-card">
-                  <div class="canvas-card__header">
+              <div
+                class="min-h-[520px] rounded-2xl border border-slate-200 bg-[linear-gradient(180deg,rgba(255,255,255,0.9),rgba(248,250,252,0.95)),radial-gradient(circle_at_top_right,rgba(42,116,255,0.08),transparent_32%),radial-gradient(circle_at_bottom_left,rgba(40,167,69,0.08),transparent_28%)] p-4"
+              >
+                <div
+                  class="rounded-xl border border-slate-200 bg-white/95 p-4 shadow-[0_18px_45px_rgba(29,39,52,0.05)]"
+                >
+                  <div class="mb-2.5 flex items-start justify-between gap-3">
                     <div>
-                      <p class="section-label">Selected workflow</p>
-                      <h2>{{ activeDashboard.title }}</h2>
+                      <p class="mb-1.5 text-[11px] uppercase tracking-[0.08em] text-slate-500">
+                        Selected workflow
+                      </p>
+                      <h2 class="m-0 text-lg font-semibold text-slate-800">
+                        {{ activeDashboard.title }}
+                      </h2>
                     </div>
                     <!-- ##gigax design system## vf-button -->
-                    <vf-button type="alternative" :width="132">Open details</vf-button>
+                    <vf-button class="min-w-[132px] px-4 py-2 text-sm font-medium" type="alternative">
+                      Open details
+                    </vf-button>
                   </div>
-                  <p>{{ activeDashboard.progress }}</p>
-                  <div class="canvas-card__status-row">
-                    <span class="canvas-pill tone-success">Success</span>
-                    <span class="canvas-pill tone-neutral">Monitoring</span>
-                    <span class="canvas-pill tone-warning">Audit trail</span>
+
+                  <p class="m-0 text-sm text-slate-500">{{ activeDashboard.progress }}</p>
+
+                  <div class="mt-4 flex flex-wrap gap-2">
+                    <span
+                      class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold text-white"
+                      :class="tonePillClass('success')"
+                    >
+                      Success
+                    </span>
+                    <span
+                      class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold text-white"
+                      :class="tonePillClass('neutral')"
+                    >
+                      Monitoring
+                    </span>
+                    <span
+                      class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold text-white"
+                      :class="tonePillClass('warning')"
+                    >
+                      Audit trail
+                    </span>
                   </div>
                 </div>
               </div>
             </vf-content-box>
           </section>
 
-          <aside class="details-pane">
+          <aside class="grid gap-4 md:grid-cols-2 xl:grid-cols-1">
             <!-- ##gigax design system## vf-content-box -->
-            <vf-content-box class="details-card" :elevation="true">
-              <div class="details-head">
+            <vf-content-box class="rounded-xl p-4" :elevation="true">
+              <div class="flex items-start justify-between gap-3">
                 <div>
-                  <p class="section-label">Workflow Details</p>
-                  <h2>{{ activeDashboard.title }}</h2>
+                  <p class="mb-1.5 text-[11px] uppercase tracking-[0.08em] text-slate-500">
+                    Workflow Details
+                  </p>
+                  <h2 class="m-0 text-lg font-semibold text-slate-800">
+                    {{ activeDashboard.title }}
+                  </h2>
                 </div>
               </div>
 
-              <dl class="detail-list">
-                <div>
-                  <dt>Name:</dt>
-                  <dd>{{ activeDashboard.title }}</dd>
+              <dl class="mt-4 grid gap-2.5">
+                <div class="grid grid-cols-[88px_1fr] gap-2.5">
+                  <dt class="text-xs text-slate-500">Name:</dt>
+                  <dd class="m-0 text-sm text-slate-800">{{ activeDashboard.title }}</dd>
                 </div>
-                <div>
-                  <dt>Status:</dt>
-                  <dd class="status completed">{{ activeDashboard.status }}</dd>
+                <div class="grid grid-cols-[88px_1fr] gap-2.5">
+                  <dt class="text-xs text-slate-500">Status:</dt>
+                  <dd class="m-0 text-sm font-semibold text-emerald-600">
+                    {{ activeDashboard.status }}
+                  </dd>
                 </div>
-                <div>
-                  <dt>Server:</dt>
-                  <dd>{{ activeDashboard.server }}</dd>
+                <div class="grid grid-cols-[88px_1fr] gap-2.5">
+                  <dt class="text-xs text-slate-500">Server:</dt>
+                  <dd class="m-0 text-sm text-slate-800">{{ activeDashboard.server }}</dd>
                 </div>
-                <div>
-                  <dt>Start Time:</dt>
-                  <dd>{{ activeDashboard.startTime }}</dd>
+                <div class="grid grid-cols-[88px_1fr] gap-2.5">
+                  <dt class="text-xs text-slate-500">Start Time:</dt>
+                  <dd class="m-0 text-sm text-slate-800">{{ activeDashboard.startTime }}</dd>
                 </div>
-                <div>
-                  <dt>Duration:</dt>
-                  <dd>{{ activeDashboard.duration }}</dd>
+                <div class="grid grid-cols-[88px_1fr] gap-2.5">
+                  <dt class="text-xs text-slate-500">Duration:</dt>
+                  <dd class="m-0 text-sm text-slate-800">{{ activeDashboard.duration }}</dd>
                 </div>
-                <div>
-                  <dt>User:</dt>
-                  <dd>{{ activeDashboard.user }}</dd>
+                <div class="grid grid-cols-[88px_1fr] gap-2.5">
+                  <dt class="text-xs text-slate-500">User:</dt>
+                  <dd class="m-0 text-sm text-slate-800">{{ activeDashboard.user }}</dd>
                 </div>
               </dl>
             </vf-content-box>
 
             <!-- ##gigax design system## vf-content-box -->
-            <vf-content-box class="log-card" :elevation="true">
-              <h3>Execution Log</h3>
-              <ul>
-                <li v-for="entry in activeDashboard.log" :key="entry.time + entry.label">
-                  <span class="log-time">{{ entry.time }}</span>
-                  <span class="log-bullet" :class="statusClass(entry.tone)"></span>
-                  <span class="log-message">{{ entry.label }}</span>
+            <vf-content-box class="rounded-xl p-4" :elevation="true">
+              <h3 class="mb-3 text-[15px] font-semibold text-slate-800">Execution Log</h3>
+              <ul class="grid gap-2">
+                <li
+                  v-for="entry in activeDashboard.log"
+                  :key="entry.time + entry.label"
+                  class="grid grid-cols-[54px_8px_minmax(0,1fr)] items-start gap-2.5"
+                >
+                  <span class="block text-xs text-slate-500">{{ entry.time }}</span>
+                  <span class="mt-[5px] h-2 w-2 rounded-full" :class="toneDotClass(entry.tone)"></span>
+                  <span class="text-sm leading-5 text-slate-700">{{ entry.label }}</span>
                 </li>
               </ul>
             </vf-content-box>
@@ -321,455 +384,3 @@ function statusClass(status: WorkflowStatus) {
     </div>
   </vf-body>
 </template>
-
-<style scoped>
-:global(*) {
-  box-sizing: border-box;
-}
-
-.sidebar-shell {
-  height: 100%;
-  padding: 16px 0 20px;
-  color: #29313a;
-}
-
-.sidebar-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 0 14px 12px 14px;
-}
-
-.sidebar-head h2,
-.details-head h2,
-.canvas-card__header h2,
-.center-card h1 {
-  margin: 0;
-  color: #20262e;
-}
-
-.eyebrow,
-.section-label {
-  margin: 0 0 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 11px;
-  color: #7a8491;
-}
-
-.sidebar-actions,
-.topbar-meta,
-.details-actions,
-.canvas-card__status-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.icon-button,
-.toolbar-icon {
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(106, 117, 132, 0.18);
-  border-radius: 50%;
-  background: #fff;
-  color: #6b7481;
-  font-size: 14px;
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 14px 12px;
-  padding: 10px 12px;
-  border: 1px solid rgba(106, 117, 132, 0.18);
-  border-radius: 8px;
-  background: #fff;
-  color: #7c8796;
-}
-
-.search-bar input {
-  width: 100%;
-  border: 0;
-  outline: none;
-  background: transparent;
-  color: #20262e;
-}
-
-.workflow-list {
-  display: grid;
-  gap: 6px;
-  padding: 0 6px;
-}
-
-.workflow-item {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 18px 1fr 10px;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  text-align: left;
-  color: #2c3540;
-}
-
-.workflow-item.active {
-  background: rgba(7, 93, 255, 0.08);
-  outline: 1px solid rgba(7, 93, 255, 0.22);
-}
-
-.workflow-icon {
-  color: #5a6a7d;
-  font-size: 14px;
-}
-
-.workflow-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 14px;
-}
-
-.workflow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  justify-self: end;
-}
-
-.workflow-dot.success,
-.tone-success {
-  background: #28a745;
-}
-
-.workflow-dot.warning,
-.tone-warning {
-  background: #f0ad4e;
-}
-
-.workflow-dot.error,
-.tone-error {
-  background: #ea4d4d;
-}
-
-.workflow-dot.neutral,
-.tone-neutral {
-  background: #7d8a99;
-}
-
-.dashboard-shell {
-  padding: 16px 18px 18px;
-  min-height: 100%;
-}
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 14px;
-}
-
-.tab-strip {
-  display: inline-flex;
-  gap: 0;
-  padding: 4px;
-  border-radius: 11px;
-  background: rgba(235, 239, 244, 0.95);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-.tab-button {
-  --vf-button-border-radius: 9px;
-}
-
-vf-button {
-  padding: 0 14px;
-}
-
-.topbar-meta {
-  gap: 10px;
-  color: #5d6877;
-}
-
-.toolbar-label {
-  font-size: 14px;
-}
-
-.toolbar-caret {
-  margin-right: 2px;
-  font-size: 12px;
-}
-
-.user-badge {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #2a74ff;
-  color: #fff;
-  font-weight: 600;
-}
-
-.user-info {
-  display: grid;
-  gap: 2px;
-  line-height: 1.1;
-}
-
-.user-info strong {
-  font-size: 13px;
-  color: #1f2730;
-}
-
-.user-info span {
-  font-size: 12px;
-  color: #7b8592;
-}
-
-.workspace-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 14px;
-  align-items: start;
-}
-
-.center-card,
-.details-card,
-.log-card {
-  border-radius: 12px;
-}
-
-.center-card {
-  min-height: 686px;
-  padding: 18px 20px 20px;
-}
-
-.center-card h1 {
-  margin-bottom: 10px;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.lede {
-  margin: 0 0 14px;
-  color: #65707f;
-  font-size: 14px;
-}
-
-.summary-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.summary-grid article {
-  padding: 10px 12px;
-  border: 1px solid rgba(106, 117, 132, 0.16);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #fff, #f7f9fb);
-}
-
-.summary-grid span,
-.detail-list dt,
-.log-time {
-  display: block;
-  margin-bottom: 6px;
-  color: #7b8592;
-  font-size: 12px;
-}
-
-.summary-grid strong,
-.detail-list dd {
-  margin: 0;
-  font-size: 14px;
-  color: #20262e;
-}
-
-.canvas-stage {
-  min-height: 520px;
-  padding: 18px;
-  border-radius: 16px;
-  border: 1px solid rgba(106, 117, 132, 0.12);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 250, 252, 0.95)),
-    radial-gradient(circle at top right, rgba(42, 116, 255, 0.08), transparent 32%),
-    radial-gradient(circle at bottom left, rgba(40, 167, 69, 0.08), transparent 28%);
-}
-
-.canvas-card {
-  max-width: 100%;
-  padding: 14px 14px 12px;
-  border: 1px solid rgba(106, 117, 132, 0.14);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 18px 45px rgba(29, 39, 52, 0.05);
-}
-
-.canvas-card__header,
-.details-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.canvas-card__header p,
-.canvas-card p {
-  margin: 0;
-  color: #65707f;
-  font-size: 14px;
-}
-
-.canvas-card__header {
-  margin-bottom: 10px;
-}
-
-.canvas-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: 999px;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.details-pane {
-  display: grid;
-  gap: 14px;
-}
-
-.details-card,
-.log-card {
-  padding: 14px 14px 12px;
-}
-
-.details-actions {
-  color: #9ca6b2;
-  font-size: 13px;
-}
-
-.details-actions .danger {
-  color: #e34b4b;
-}
-
-.detail-list {
-  display: grid;
-  gap: 8px;
-  margin: 16px 0 0;
-}
-
-.detail-list div {
-  display: grid;
-  grid-template-columns: 88px 1fr;
-  gap: 10px;
-}
-
-.detail-list dd.status.completed {
-  color: #28a745;
-  font-weight: 600;
-}
-
-.log-card h3 {
-  margin: 0 0 14px;
-  font-size: 15px;
-  color: #20262e;
-}
-
-.log-card ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 10px;
-}
-
-.log-card li {
-  display: grid;
-  grid-template-columns: 54px 8px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-}
-
-.log-bullet {
-  width: 7px;
-  height: 7px;
-  margin-top: 5px;
-  border-radius: 50%;
-}
-
-.log-message {
-  color: #2b333d;
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.canvas-card__status-row {
-  flex-wrap: wrap;
-  margin-top: 14px;
-}
-
-@media (max-width: 1180px) {
-  .workspace-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .details-pane {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 900px) {
-  .topbar {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .details-pane {
-    grid-template-columns: 1fr;
-  }
-
-  .canvas-stage {
-    min-height: 400px;
-  }
-}
-
-@media (max-width: 640px) {
-  .dashboard-shell {
-    padding: 12px;
-  }
-
-  .tab-strip {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .tab-button {
-    width: 100%;
-  }
-
-  .summary-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .detail-list div {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-}
-</style>
