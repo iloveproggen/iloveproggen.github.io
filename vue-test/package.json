@@ -15,7 +15,7 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
-    "@michellegerwald/gigax-designsystem": "^0.1.2",
+    "@iloveproggen/gigax-designsystem": "^0.0.1",
     "vue": "^3.5.32"
   },
   "devDependencies": {

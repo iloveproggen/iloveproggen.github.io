@@ -12,6 +12,6 @@ export default defineConfig({
 		}),
 	],
 	optimizeDeps: {
-		exclude: ['@michellegerwald/gigax-designsystem'],
+		exclude: ['@iloveproggen/gigax-designsystem'],
 	},
 })

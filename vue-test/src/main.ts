@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import { defineCustomElements } from '@michellegerwald/gigax-designsystem/loader'
+import '@iloveproggen/gigax-designsystem'
+import { defineCustomElements } from '@iloveproggen/gigax-designsystem/loader'
 
 defineCustomElements(window)
 
